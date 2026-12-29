@@ -1,4 +1,4 @@
-from enum import Enum
+from enum import StrEnum
 from functools import cached_property
 from typing import TYPE_CHECKING
 
@@ -14,7 +14,7 @@ if TYPE_CHECKING:
     from ape.contracts import ContractContainer, ContractInstance
 
 
-class CreationType(str, Enum):
+class CreationType(StrEnum):
     CREATE = "create"
     """
     Read-only:

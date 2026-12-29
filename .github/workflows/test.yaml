@@ -19,7 +19,7 @@ jobs:
         - uses: astral-sh/setup-uv@v7
           with:
             # NOTE: Use minimum supported Python version to avoid using new syntax
-            python-version: "3.10"
+            python-version: "3.11"
 
         - name: Run Ruff Lint
           run: uv run --group lint ruff check .
@@ -39,7 +39,7 @@ jobs:
         - uses: astral-sh/setup-uv@v7
           with:
             # NOTE: Use minimum supported Python version to avoid using new syntax
-            python-version: "3.10"
+            python-version: "3.11"
 
         - name: Run MyPy
           run: uv run --group lint --group test mypy .
@@ -50,7 +50,7 @@ jobs:
         strategy:
             matrix:
                 os: [ubuntu-latest, macos-latest] # TODO: support windows-latest?
-                python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+                python-version: ["3.11", "3.12", "3.13", "3.14"]
 
         env:
           GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
