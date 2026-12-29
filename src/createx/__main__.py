@@ -1,11 +1,10 @@
-from collections.abc import Callable
 import random
 import warnings
+from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 import click
 from ape.cli import ConnectedProviderCommand, account_option
-from ape.types.address import AddressType
 from ape.utils.misc import ZERO_ADDRESS
 from eth_utils.address import to_canonical_address
 from eth_utils.conversions import to_bytes
@@ -17,6 +16,7 @@ if TYPE_CHECKING:
     from ape.api import AccountAPI
     from ape.contracts import ContractContainer
     from ape.types import HexBytes
+    from ape.types.address import AddressType
 
 
 @click.group()
@@ -34,9 +34,7 @@ def get_contract_type(ctx, param, value):
         ):
             for dependency in project.dependencies.get_versions(dependency_version[0]):
                 if dependency.version == dependency_version[1]:
-                    if not (
-                        Contract := dependency.project.contracts.get(dependency_path[1])
-                    ):
+                    if not (Contract := dependency.project.contracts.get(dependency_path[1])):
                         break
 
                     return Contract
@@ -169,16 +167,12 @@ def mine(
     """Mine for an address meeting conditions when deployed w/ CreateX"""
 
     if leading_zeros and starts_with:
-        click.UsageError(
-            "Cannot use both `--leading-zeros` and `--starts-with` together."
-        )
+        click.UsageError("Cannot use both `--leading-zeros` and `--starts-with` together.")
 
     elif trailing_zeros and ends_with:
-        click.UsageError(
-            "Cannot use both `--trailing-zeros` and `--ends-with` together."
-        )
+        click.UsageError("Cannot use both `--trailing-zeros` and `--ends-with` together.")
 
-    conditions: list[Callable[["AddressType"], bool]] = []
+    conditions: list[Callable[[AddressType], bool]] = []
 
     if leading_zeros is not None:
         if leading_zeros <= 0:
@@ -203,9 +197,7 @@ def mine(
             )
 
         elif (pattern_size := len(starts_with)) > 8:
-            warnings.warn(
-                "`--starts-with` pattern size greater than 8 will likely not converge."
-            )
+            warnings.warn("`--starts-with` pattern size greater than 8 will likely not converge.")
 
         def starts_with_pattern(address: "AddressType"):
             start = address.replace("0x", "")[:pattern_size]
@@ -240,9 +232,7 @@ def mine(
             )
 
         elif (pattern_size := len(ends_with)) > 8:
-            warnings.warn(
-                "`--ends-with` pattern size greater than 8 will likely not converge."
-            )
+            warnings.warn("`--ends-with` pattern size greater than 8 will likely not converge.")
 
         def ends_with_pattern(address: "AddressType"):
             end = address[-pattern_size:]
@@ -284,16 +274,12 @@ def mine(
         )
     ):
         if iterations >= max_iterations:
-            raise click.UsageError(
-                f"Could not find solution in {iterations} iterations."
-            )
+            raise click.UsageError(f"Could not find solution in {iterations} iterations.")
 
         salt = to_canonical_address(address)[:11]
         iterations += 1
 
-    click.echo(
-        f"Found '{address}' after {iterations} iterations using salt: {salt.hex()}"
-    )
+    click.echo(f"Found '{address}' after {iterations} iterations using salt: {salt.hex()}")
 
 
 @cli.command(cls=ConnectedProviderCommand)

@@ -1,4 +1,4 @@
-from enum import Enum
+from enum import StrEnum
 from functools import cached_property
 from typing import TYPE_CHECKING
 
@@ -14,7 +14,7 @@ if TYPE_CHECKING:
     from ape.contracts import ContractContainer, ContractInstance
 
 
-class CreationType(str, Enum):
+class CreationType(StrEnum):
     CREATE = "create"
     """
     Read-only:
@@ -47,9 +47,8 @@ class CreationType(str, Enum):
 
 class CreateX(ManagerAccessMixin):
     def __init__(self):
-        if (
-            self.provider.chain_id not in package.DEPLOYED_CHAIN_IDS
-            and not self.provider.get_code(package.DEPLOYED_ADDRESS)
+        if self.provider.chain_id not in package.DEPLOYED_CHAIN_IDS and not self.provider.get_code(
+            package.DEPLOYED_ADDRESS
         ):
             raise RuntimeError(
                 "Not available on this chain. Please use `CreateX.inject` or deploy manually."
@@ -58,9 +57,7 @@ class CreateX(ManagerAccessMixin):
     @classmethod
     def inject(cls):
         # NOTE: Injection must be done using this account w/ `nonce=0`
-        deployer = cls.account_manager.test_accounts.impersonate_account(
-            package.DEPLOYER
-        )
+        deployer = cls.account_manager.test_accounts.impersonate_account(package.DEPLOYER)
         assert deployer.nonce == 0
 
         manifest = package.get_manifest()
@@ -114,9 +111,7 @@ class CreateX(ManagerAccessMixin):
         redeploy_protection: bool = True,
     ) -> HexBytes:
         if sender_protection and sender_address == ZERO_ADDRESS:
-            raise RuntimeError(
-                "Must provide `sender_address` if `sender_protection=True`."
-            )
+            raise RuntimeError("Must provide `sender_address` if `sender_protection=True`.")
 
         encoded_salt = self.encode_salt(
             salt,
@@ -176,9 +171,7 @@ class CreateX(ManagerAccessMixin):
                 elif salt is None:
                     # NOTE: Raise here since it's impossible to accurately compute
                     #       `_generateSalt()` ahead of time
-                    raise RuntimeError(
-                        "Cannot compute CREATE2 address if no salt provided."
-                    )
+                    raise RuntimeError("Cannot compute CREATE2 address if no salt provided.")
 
                 compute_address_fn = self.contract.computeCreate2Address
                 args = [
@@ -189,9 +182,7 @@ class CreateX(ManagerAccessMixin):
                         redeploy_protection=redeploy_protection,
                     ),
                     keccak(  # initcode hash
-                        Contract.constructor.serialize_transaction(
-                            *constructor_args
-                        ).data
+                        Contract.constructor.serialize_transaction(*constructor_args).data
                     ),
                 ]
 
@@ -219,17 +210,11 @@ class CreateX(ManagerAccessMixin):
                 if salt is not None:
                     raise RuntimeError("`salt=` is not supported for CREATE")
 
-                if (
-                    init_args
-                    or deployment_payable_value
-                    or initialization_payable_value
-                ):
+                if init_args or deployment_payable_value or initialization_payable_value:
                     deployment_fn = self.contract.deployCreateAndInit
                     args = [
                         # Initcode for contract
-                        Contract.constructor.serialize_transaction(
-                            *constructor_args
-                        ).data,
+                        Contract.constructor.serialize_transaction(*constructor_args).data,
                         # Post-deploy init args for contract
                         init_args or b"",
                         # Payable values to use for deployment and initialization
@@ -240,23 +225,15 @@ class CreateX(ManagerAccessMixin):
                     deployment_fn = self.contract.deployCreate
                     args = [
                         # Initcode for contract
-                        Contract.constructor.serialize_transaction(
-                            *constructor_args
-                        ).data,
+                        Contract.constructor.serialize_transaction(*constructor_args).data,
                     ]
 
             case CreationType.CREATE2:
-                if (
-                    init_args
-                    or deployment_payable_value
-                    or initialization_payable_value
-                ):
+                if init_args or deployment_payable_value or initialization_payable_value:
                     deployment_fn = self.contract.deployCreate2AndInit
                     args = [
                         # Initcode for contract
-                        Contract.constructor.serialize_transaction(
-                            *constructor_args
-                        ).data,
+                        Contract.constructor.serialize_transaction(*constructor_args).data,
                         # Post-deploy init args for contract
                         init_args or b"",
                         # Payable values to use for deployment and initialization
@@ -267,9 +244,7 @@ class CreateX(ManagerAccessMixin):
                     deployment_fn = self.contract.deployCreate2
                     args = [
                         # Initcode for contract
-                        Contract.constructor.serialize_transaction(
-                            *constructor_args
-                        ).data,
+                        Contract.constructor.serialize_transaction(*constructor_args).data,
                     ]
 
         if refund is not None:
@@ -280,14 +255,8 @@ class CreateX(ManagerAccessMixin):
             salt is not None or redeploy_protection or sender_protection
         ):
             if sender_protection:
-                if not (
-                    sender := txn_args.get(
-                        "sender", self.account_manager.default_sender
-                    )
-                ):
-                    raise ValueError(
-                        "Must provide `sender=` to use `sender_protection=True`."
-                    )
+                if not (sender := txn_args.get("sender", self.account_manager.default_sender)):
+                    raise ValueError("Must provide `sender=` to use `sender_protection=True`.")
 
                 sender_address = self.conversion_manager.convert(sender, AddressType)
 

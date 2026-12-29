@@ -2,11 +2,6 @@
 requires = ["setuptools>=80", "setuptools-scm[simple]>=9"]
 build-backend = "setuptools.build_meta"
 
-[[tool.uv.cache-keys]]
-file = "pyproject.toml"
-[[tool.uv.cache-keys]]
-git = { commit = true, tags = true }
-
 [project]
 name = "createx"
 dynamic = [ "version" ]
@@ -25,9 +20,13 @@ createx = "createx.__main__:cli"
 
 [dependency-groups]
 lint = [
-    "ruff",
-    "mypy",
-    "mdformat",
+    "ruff>=0.12.0",
+    "mypy>=1.13.0,<2",
+    "types-setuptools",
+    "mdformat>=0.7.19",
+    "mdformat-gfm>=0.3.5",
+    "mdformat-frontmatter>=0.4.1",
+    "mdformat-pyproject>=0.0.2",
 ]
 test = [
     "ape-foundry",
@@ -35,9 +34,11 @@ test = [
 docs = []
 dev = [
     "ape-solidity",
-    {include-group = "lint"},
-    {include-group = "test"},
-    {include-group = "docs"},
+    { include-group = "lint" },
+    { include-group = "test" },
+    { include-group = "docs" },
+    "commitlint",
+    "prek",
 ]
 
 [tool.setuptools.packages.find]
@@ -50,3 +51,46 @@ default_provider = "foundry"
 
 [tool.ape.compile]
 exclude = ["*.json"]
+
+[tool.mypy]
+exclude = "build/"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = [
+    "E", "F", "W", "I", "B", "C4", "UP", "RET", "SIM", "S", "TCH", "T10", "FIX",
+]
+ignore = [
+    "E501",
+    "B904", "B905", "B006", "B007", "B012", "B028", "B018",
+    "FIX002", "FIX004",
+    "SIM102", "SIM105", "SIM108", "SIM113", "SIM114", "SIM115", "SIM116", "SIM117",
+    "RET501", "RET502", "RET503", "RET504", "RET505", "RET506", "RET507", "RET508",
+    "S101", "S102", "S105", "S110", "S112", "S113", "S202", "S307", "S311", "S603", "S607",
+    "C400", "C416", "C408", "C417", "C414", "C401", "C409", "C419",
+    "SIM101", "SIM103", "SIM110", "SIM118", "SIM401", "SIM910",
+    "TC001", "TC003", "TC006",
+    "UP028",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**/*.py" = ["D", "E501", "S101", "B011"]
+"**/conftest.py" = ["F401", "F841"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.isort]
+known-first-party = ["createx"]
+
+[tool.ruff.format]
+quote-style = "double"
+line-ending = "auto"
+indent-style = "space"
+docstring-code-format = true
+
+[tool.mdformat]
+number = true

@@ -1,6 +1,7 @@
 import pytest
-from createx.main import CreationType
 from eth_utils.crypto import keccak
+
+from createx.main import CreationType
 
 
 @pytest.mark.parametrize(
