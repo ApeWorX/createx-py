@@ -14,12 +14,12 @@ jobs:
         runs-on: ubuntu-latest
 
         steps:
-        - uses: actions/checkout@v5
+        - uses: actions/checkout@v6
 
-        - uses: astral-sh/setup-uv@v6
+        - uses: astral-sh/setup-uv@v7
           with:
             # NOTE: Use minimum supported Python version to avoid using new syntax
-            python-version: "3.11"
+            python-version: "3.10"
 
         - name: Run Ruff Lint
           run: uv run --group lint ruff check .
@@ -28,18 +28,18 @@ jobs:
           run: uv run --group lint ruff format --check .
 
         - name: Run mdformat
-          run: uv run --group lint mdformat README.md --check
+          run: uv run --group lint mdformat --check *.md
 
     type-check:
         runs-on: ubuntu-latest
 
         steps:
-        - uses: actions/checkout@v5
+        - uses: actions/checkout@v6
 
-        - uses: astral-sh/setup-uv@v6
+        - uses: astral-sh/setup-uv@v7
           with:
             # NOTE: Use minimum supported Python version to avoid using new syntax
-            python-version: "3.11"
+            python-version: "3.10"
 
         - name: Run MyPy
           run: uv run --group lint --group test mypy .
@@ -50,19 +50,19 @@ jobs:
         strategy:
             matrix:
                 os: [ubuntu-latest, macos-latest] # TODO: support windows-latest?
-                python-version: ["3.11", "3.12", "3.13", "3.14"]
+                python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
 
         env:
           GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
         steps:
-        - uses: actions/checkout@v5
+        - uses: actions/checkout@v6
           with:
             fetch-depth: 0
 
         - uses: foundry-rs/foundry-toolchain@v1
 
-        - uses: astral-sh/setup-uv@v6
+        - uses: astral-sh/setup-uv@v7
           with:
             python-version: ${{ matrix.python-version }}
 

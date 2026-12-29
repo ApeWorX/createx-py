@@ -12,3 +12,7 @@ wheels/
 # Ape stuff
 .build/
 .cache/
+
+# uv files
+uv.lock
+.ruff_cache/
